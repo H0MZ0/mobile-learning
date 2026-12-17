@@ -1,98 +1,128 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { evaluate } from "mathjs";
+import { useState } from "react";
+import {
+    View,
+    Text,
+    Pressable,
+    StyleSheet,
+    Alert
+} from "react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function Index() {
+  const [display, setDisplay] = useState("0");
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
+    const buttons = [
+        ["AC", "DEL", "%", "÷"],
+        ["7", "8", "9", "×"],
+        ["4", "5", "6", "-"],
+        ["1", "2", "3", "+"],
+        ["00", "0", ".", "="],
+    ];
+
+
+    function handlePress(button: string) {
+        if (button === "AC") {
+            setDisplay("0");
+        }
+        else if (button === "DEL") {
+            setDisplay(previous => previous.slice(0, -1) || "0");
+        }
+        else if (button === "=") {
+            setDisplay(calculate(display));
+        }
+        else {
+            setDisplay(previous =>
+                previous === "0" || previous === "Error"
+                    ? button
+                    : previous + button
+            );
+        }
+    }
+
     return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+        <View style={styles.container}>
+          <Text style={styles.display}>{display}</Text>
+            {buttons.map((row, index) => (
+                <View key={index} style={styles.row}>
+                    {row.map((button) => (
+                        <Pressable
+                            key={button}
+                            style={styles.button}
+                            onPress={() => handlePress(button)}
+                        >
+                            <Text style={styles.text}>
+                                {button}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
+            ))}
+        </View>
     );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+function calculate(expression: string): string {
+    const formatted = expression
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/");
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+    try {
+        const test = evaluate("7*7+1");
+        const result = evaluate(formatted);
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        Alert.alert(
+            "Debug",
+            `Expression: ${formatted}
+            Test: ${test}
+            Result: ${result}
+            Type: ${typeof result}`
+        );
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
+        return Number.isFinite(result)
+            ? String(result)
+            : "Error";
+
+    } catch (error) {
+        Alert.alert(
+            "Calculation error",
+            `Expression: ${formatted}\nError: ${String(error)}`
+        );
+
+        return "Error";
+    }
 }
 
 const styles = StyleSheet.create({
-  container: {
+    row: {
+        flexDirection: "row",
+        gap: 10,
+    },
+    container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#121212",
+    flexDirection: "column",
+    gap: 10,
+    },
+    button: {
+        width: 80,
+        height: 80,
+        backgroundColor: "#333333",
+        borderRadius: 15,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    text: {
+        color: "white",
+        fontSize: 30,
+    },
+    display: {
+    color: "white",
+    fontSize: 50,
+    textAlign: "right",
+    width: 350,
+    padding: 15,
+    marginBottom: 20,
+    },
 });
