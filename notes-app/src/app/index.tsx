@@ -2,34 +2,13 @@
 import { Text, View, StyleSheet, TextInput, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import NoteCard from "../components/NoteCard";
-import { useState } from "react";
+import { useRouter } from "expo-router";
+import { useNotes } from "../context/NotesContext";
+
 
 export default function Index() {
-  const [notes, setNotes] = useState([
-    {
-      id: 1,
-      title: "Mobile development",
-      content: "Learn React Native and Expo",
-      date: "22 December",
-    },
-    {
-      id: 2,
-      title: "Shopping list",
-      content: "Coffee, milk, eggs",
-      date: "21 December",
-    },
-    {
-      id: 3,
-      title: "Project ideas",
-      content: "Build a weather application",
-      date: "20 December",
-    },
-  ]);
-
-  function deleteNote(id: number) {
-    setNotes(prevNotes => prevNotes.filter(note => note.id !== id));
-  }
-
+  const { notes, deleteNote } = useNotes();
+  const router = useRouter();
   return (
     <View style={styles.container}>
       <Text style={[styles.text, { fontSize: 32, fontWeight: "bold" }]}>
@@ -60,9 +39,14 @@ export default function Index() {
         />
       ))}
 
-      <Pressable style={styles.addButton}>
+      <Pressable
+        style={styles.addButton}
+        onPress={() => router.push("/create")}
+      >
         <Ionicons name="add" size={32} color="#151515" />
       </Pressable>
+
+
     </View>
   );
 }
@@ -95,6 +79,12 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     justifyContent: "center",
+    alignItems: "center",
+  },
+
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
   },
 });
