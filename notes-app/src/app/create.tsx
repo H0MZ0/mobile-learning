@@ -18,37 +18,35 @@ export default function CreateNote() {
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
 
-    function saveNote() {
-        if (title.trim() === "") {
-            return;
-        }
-
-        addNote(title.trim(), content.trim());
-
+    function goBack() {
         if (router.canGoBack()) {
             router.back();
         } else {
             router.replace("/");
         }
     }
+
+    function saveNote() {
+        if (title.trim() === "") {
+            return;
+        }
+
+        addNote(title.trim(), content.trim());
+        goBack();
+    }
     return (
         <View style={styles.container}>
 
             <View style={styles.header}>
                 <Pressable
-                    onPress={() => {
-                        if (router.canGoBack()) {
-                            router.back();
-                        } else {
-                            router.replace("/");
-                        }
-                    }}
+                    accessibilityLabel="Go back"
+                    onPress={goBack}
                 >
                     <Ionicons name="arrow-back" size={24} color="white" />
                 </Pressable>
 
-                <Pressable onPress={saveNote}>
-                    <Text style={styles.save}>Save</Text>
+                <Pressable onPress={saveNote} disabled={!title.trim()} accessibilityRole="button">
+                    <Text style={[styles.save, !title.trim() && { opacity: 0.4 }]}>Save</Text>
                 </Pressable>
             </View>
 
